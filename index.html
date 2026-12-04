@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tambola Game</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <style>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        --bg: #fbf6ec;
+        --card: #fff;
+        --ink: #2a2118;
+        --mute: #7a6c5c;
+        --line: #e6d9c3;
+        --acc: #c2410c;
+        --accink: #fff;
+        --ok: #15803d;
+        --cell: #fdf0d5;
+        --empty: #f3e9d6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg: #17130e;
+          --card: #221c14;
+          --ink: #f3eadb;
+          --mute: #a89984;
+          --line: #3a3023;
+          --acc: #f97316;
+          --accink: #1a1008;
+          --ok: #4ade80;
+          --cell: #3a2e1a;
+          --empty: #2b2418;
+        }
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #17130e;
+        --card: #221c14;
+        --ink: #f3eadb;
+        --mute: #a89984;
+        --line: #3a3023;
+        --acc: #f97316;
+        --accink: #1a1008;
+        --ok: #4ade80;
+        --cell: #3a2e1a;
+        --empty: #2b2418;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--bg);
+        z-index: 10;
+      }
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.6rem;
+      }
+      h2 {
+        margin: 18px 0 8px;
+        font-size: 1.1rem;
+      }
+      .sub {
+        color: var(--mute);
+        margin: 4px 0;
+      }
+      input,
+      button {
+        font: inherit;
+      }
+      input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--ink);
+      }
+      button {
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 8px;
+        padding: 9px 14px;
+      }
+      button.p {
+        background: var(--acc);
+        color: var(--accink);
+        border-color: var(--acc);
+        font-weight: 600;
+      }
+      button.on {
+        border-color: var(--acc);
+        color: var(--acc);
+        font-weight: 600;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 10px 0;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        margin: 10px 0;
+      }
+      .big {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: var(--acc);
+        color: var(--accink);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4.5rem;
+        font-weight: 700;
+        margin: 6px auto;
+      }
+      .brd {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 4px;
+      }
+      .b {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        background: var(--empty);
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--mute);
+      }
+      .b.x {
+        background: var(--acc);
+        color: var(--accink);
+      }
+      .pz {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .pz:last-child {
+        border: 0;
+      }
+      .win {
+        color: var(--ok);
+        font-weight: 600;
+        text-align: right;
+      }
+      .t {
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        padding: 6px;
+        background: var(--bg);
+        margin: 8px 0;
+        max-width: 420px;
+      }
+      .th {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: var(--mute);
+        margin-bottom: 4px;
+        gap: 8px;
+      }
+      .g {
+        display: grid;
+        grid-template-columns: repeat(9, 1fr);
+        gap: 2px;
+      }
+      .c {
+        aspect-ratio: 1/0.8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--cell);
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      .c.e {
+        background: var(--empty);
+      }
+      .c.m {
+        background: var(--acc);
+        color: var(--accink);
+        text-decoration: line-through;
+      }
+      .hist span {
+        display: inline-block;
+        background: var(--empty);
+        border-radius: 99px;
+        padding: 3px 10px;
+        margin: 2px;
+        font-weight: 600;
+      }
+      .st {
+        position: fixed;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--bg);
+        padding: 8px 16px;
+        border-radius: 8px;
+        z-index: 40;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script id="state" type="application/json">
+      {
+        "cfg": {
+          "title": "Tambola Night",
+          "date": "Date and time to be announced",
+          "price": 20,
+          "upi": "tansuiyumnam@oksbi",
+          "payee": "Organiser",
+          "wa": "+918837377384",
+          "sets": 10,
+          "seed": 20261204,
+          "fb": "https://tmblaprjct-default-rtdb.firebaseio.com/",
+          "hold": 30
+        },
+        "sold": {}
+      }
+    </script>
+    <script>
+      const S = JSON.parse(document.getElementById("state").textContent);
+      const $ = (t, c, x) => {
+        const e = document.createElement(t);
+        if (c) e.className = c;
+        if (x != null) e.textContent = x;
+        return e;
+      };
+      const rng = (a) => () => {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const shuf = (a, r) => {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = (r() * (i + 1)) | 0;
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+      const R6 = [0, 1, 2, 3, 4, 5],
+        R9 = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      function genSet(r) {
+        for (;;) {
+          const sums = [9, 10, 10, 10, 10, 10, 10, 10, 11],
+            m = R6.map(() => Array(9).fill(1));
+          for (let c = 0; c < 9; c++) {
+            let k = sums[c] - 6;
+            while (k > 0) {
+              const t = (r() * 6) | 0;
+              if (m[t][c] < 3) {
+                m[t][c]++;
+                k--;
+              }
+            }
+          }
+          const rs = (t) => m[t].reduce((a, b) => a + b);
+          for (let g = 0; g < 3000; g++) {
+            const hi = R6.filter((t) => rs(t) > 15),
+              lo = R6.filter((t) => rs(t) < 15);
+            if (!hi.length) break;
+            const a = hi[(r() * hi.length) | 0],
+              b = lo[(r() * lo.length) | 0];
+            const cs = R9.filter((c) => m[a][c] > 1 && m[b][c] < 3);
+            if (cs.length) {
+              const c = cs[(r() * cs.length) | 0];
+              m[a][c]--;
+              m[b][c]++;
+            }
+          }
+          if (R6.some((t) => rs(t) != 15)) continue;
+          const pools = R9.map((c) => {
+            const a = c == 0 ? 1 : c * 10,
+              b = c == 8 ? 90 : c * 10 + 9;
+            return shuf(
+              Array.from({ length: b - a + 1 }, (_, i) => a + i),
+              r,
+            );
+          });
+          const ts = [];
+          let ok = true;
+          for (let t = 0; t < 6 && ok; t++) {
+            const g = [0, 1, 2].map(() => Array(9).fill(0)),
+              cap = [5, 5, 5];
+            const cols = shuf(R9.slice(), r).sort((x, y) => m[t][y] - m[t][x]);
+            for (const c of cols) {
+              const k = m[t][c],
+                rows = shuf([0, 1, 2], r)
+                  .sort((x, y) => cap[y] - cap[x])
+                  .slice(0, k);
+              if (rows.some((i) => cap[i] < 1)) {
+                ok = false;
+                break;
+              }
+              const nums = pools[c].splice(0, k).sort((x, y) => x - y);
+              rows.sort().forEach((i, j) => {
+                g[i][c] = nums[j];
+                cap[i]--;
+              });
+            }
+            ts.push(g);
+          }
+          if (ok) return ts;
+        }
+      }
+      const T = [];
+      for (let s = 0; s < S.cfg.sets; s++)
+        genSet(rng(S.cfg.seed + s * 7919)).forEach((g) => T.push(g));
+      let soldIds = Object.keys(S.sold)
+        .map(Number)
+        .sort((a, b) => a - b);
+
+      /* prizes */
+      const PR = [
+        ["Early Five", "e5"],
+        ["Top Line", "t"],
+        ["Middle Line", "m"],
+        ["Bottom Line", "b"],
+        ["Four Corners", "c"],
+        ["Star", "s"],
+        ["Full House", "f"],
+      ];
+      function done(g, set, p) {
+        const rows = g.map((r) => r.filter(Boolean)),
+          all = rows.flat(),
+          has = (n) => set.has(n);
+        if (p == "e5") return all.filter(has).length >= 5;
+        if (p == "t") return rows[0].every(has);
+        if (p == "m") return rows[1].every(has);
+        if (p == "b") return rows[2].every(has);
+        const cn = [rows[0][0], rows[0][4], rows[2][0], rows[2][4]];
+        if (p == "c") return cn.every(has);
+        if (p == "s") return cn.concat(rows[1][2]).every(has);
+        return all.every(has);
+      }
+      function wins(calls) {
+        const res = {},
+          set = new Set();
+        calls.forEach((n, k) => {
+          set.add(n);
+          PR.forEach(([nm, p]) => {
+            if (res[p]) return;
+            const w = soldIds.filter((i) => done(T[i - 1], set, p));
+            if (w.length) res[p] = { at: k + 1, n, tickets: w };
+          });
+        });
+        return res;
+      }
+
+      /* state */
+      const hashCalls = () => {
+        const h = location.hash.match(/c=([\d.]*)/);
+        return h ? h[1] : null;
+      };
+      function parse(s) {
+        return [
+          ...new Set(
+            (s || "")
+              .split(".")
+              .map(Number)
+              .filter((n) => n >= 1 && n <= 90),
+          ),
+        ];
+      }
+      let calls = parse(
+        hashCalls() !== null
+          ? hashCalls()
+          : (() => {
+              try {
+                return localStorage.getItem("tam_calls");
+              } catch (e) {}
+            })(),
+      );
+      let tab = /^#p/.test(location.hash) ? "player" : "host",
+        speak = false,
+        qP = "",
+        qC = "",
+        armed = false;
+      const app = document.getElementById("app");
+      const toast = (m) => {
+        const e = $("div", "st", m);
+        document.body.appendChild(e);
+        setTimeout(() => e.remove(), 2500);
+      };
+      function persist() {
+        try {
+          localStorage.setItem("tam_calls", calls.join("."));
+        } catch (e) {}
+        try {
+          history.replaceState(
+            null,
+            "",
+            calls.length
+              ? "#c=" + calls.join(".")
+              : location.pathname + location.search,
+          );
+        } catch (e) {}
+        push();
+      }
+      const FB = (S.cfg.fb || "").replace(/\/$/, "");
+      let live = "",
+        es = null,
+        hk = "";
+      try {
+        hk = localStorage.getItem("tam_hk") || "";
+      } catch (e) {}
+      function push() {
+        if (!FB || !hk) return;
+        fetch(FB + "/game.json", {
+          method: "PUT",
+          body: JSON.stringify({ k: hk, calls: calls.join(".") }),
+        })
+          .then((r) => {
+            if (!r.ok) toast("Live update failed: check host password");
+          })
+          .catch(() => toast("Live update failed: no connection"));
+      }
+      function stream() {
+        if (!FB || es || !window.EventSource) return;
+        live = "connecting";
+        es = new EventSource(FB + "/game/calls.json");
+        es.onopen = () => {
+          live = "live";
+          render();
+        };
+        es.onerror = () => {
+          live = "offline";
+          render();
+        };
+        es.addEventListener("put", (e) => {
+          try {
+            const d = JSON.parse(e.data);
+            if (d && d.path === "/" && tab === "player") {
+              calls = parse(typeof d.data === "string" ? d.data : "");
+              render();
+            }
+          } catch (x) {}
+        });
+      }
+      function callNext() {
+        const rest = [];
+        for (let n = 1; n <= 90; n++) if (!calls.includes(n)) rest.push(n);
+        if (!rest.length) {
+          toast("All 90 numbers called");
+          return;
+        }
+        const n = rest[(Math.random() * rest.length) | 0];
+        calls.push(n);
+        persist();
+        if (speak && window.speechSynthesis) {
+          const u = new SpeechSynthesisUtterance(
+            String(n).split("").join(" ") + ". " + n,
+          );
+          speechSynthesis.cancel();
+          speechSynthesis.speak(u);
+        }
+        render();
+      }
+
+      function ticket(i) {
+        const set = new Set(calls),
+          g = T[i - 1],
+          s = S.sold[i];
+        const box = $("div", "t"),
+          h = $("div", "th");
+        const marked = g.flat().filter((n) => n && set.has(n)).length;
+        h.append(
+          $("span", null, "Ticket " + i + (s ? " · " + s.n : " · (not sold)")),
+          $("span", null, marked + "/15 marked"),
+        );
+        box.appendChild(h);
+        const gr = $("div", "g");
+        g.forEach((r) =>
+          r.forEach((n) =>
+            gr.appendChild(
+              $(
+                "div",
+                "c" + (n ? "" : " e") + (n && set.has(n) ? " m" : ""),
+                n || "",
+              ),
+            ),
+          ),
+        );
+        box.appendChild(gr);
+        const won = PR.filter(([, p]) => done(g, set, p)).map(([nm]) => nm);
+        if (won.length) {
+          const d = $("div", "win", "🏆 " + won.join(", "));
+          d.style.textAlign = "left";
+          d.style.marginTop = "4px";
+          box.appendChild(d);
+        }
+        return box;
+      }
+
+      function render() {
+        const af = document.activeElement,
+          fid = af && af.id,
+          sc = document.scrollingElement.scrollTop;
+        app.replaceChildren();
+        const w = $("div", "wrap");
+        app.appendChild(w);
+        w.appendChild($("h1", null, "🎯 " + S.cfg.title));
+        w.appendChild(
+          $(
+            "p",
+            "sub",
+            calls.length +
+              " of 90 numbers called" +
+              (tab === "player" && FB
+                ? live === "live"
+                  ? " · 🟢 Live"
+                  : live === "offline"
+                    ? " · 🔴 Reconnecting…"
+                    : " · connecting…"
+                : ""),
+          ),
+        );
+        const tabs = $("div", "row");
+        [
+          ["host", "Host (organiser)"],
+          ["player", "Player view"],
+        ].forEach(([k, l]) => {
+          const b = $("button", tab == k ? "on" : "", l);
+          b.onclick = () => {
+            tab = k;
+            armed = false;
+            if (k == "player") stream();
+            render();
+          };
+          tabs.appendChild(b);
+        });
+        w.appendChild(tabs);
+        if (tab == "host") host(w);
+        else player(w);
+        if (fid) {
+          const e = document.getElementById(fid);
+          if (e) {
+            e.focus();
+            try {
+              e.setSelectionRange(e.value.length, e.value.length);
+            } catch (x) {}
+          }
+        }
+        document.scrollingElement.scrollTop = sc;
+      }
+
+      function board(w) {
+        const b = $("div", "brd");
+        for (let n = 1; n <= 90; n++)
+          b.appendChild($("div", "b" + (calls.includes(n) ? " x" : ""), n));
+        const c = $("div", "card");
+        c.appendChild(b);
+        w.appendChild(c);
+      }
+
+      function prizes(w) {
+        const W = wins(calls),
+          c = $("div", "card");
+        PR.forEach(([nm, p]) => {
+          const r = $("div", "pz");
+          r.appendChild($("span", null, nm));
+          const x = W[p];
+          r.appendChild(
+            $(
+              "span",
+              x ? "win" : "sub",
+              x
+                ? "Ticket " +
+                    x.tickets
+                      .map((i) => i + " (" + S.sold[i].n + ")")
+                      .join(", ") +
+                    " · call #" +
+                    x.at
+                : "—",
+            ),
+          );
+          c.appendChild(r);
+        });
+        w.appendChild(c);
+      }
+
+      function host(w) {
+        const c = $("div", "card");
+        c.appendChild(
+          $("div", "big", calls.length ? calls[calls.length - 1] : "—"),
+        );
+        const r = $("div", "row");
+        r.style.justifyContent = "center";
+        const nx = $("button", "p", "Call next number");
+        nx.onclick = callNext;
+        const un = $("button", null, "Undo last");
+        un.onclick = () => {
+          calls.pop();
+          persist();
+          render();
+        };
+        const sp = $(
+          "button",
+          speak ? "on" : "",
+          speak ? "🔊 Speaking" : "🔇 Speak numbers",
+        );
+        sp.onclick = () => {
+          speak = !speak;
+          render();
+        };
+        r.append(nx, un, sp);
+        c.appendChild(r);
+        if (calls.length > 1) {
+          const h = $("div", "hist");
+          h.appendChild($("span", "sub", "Previous: "));
+          calls
+            .slice(-9, -1)
+            .reverse()
+            .forEach((n) => h.appendChild($("span", null, n)));
+          c.appendChild(h);
+        }
+        w.appendChild(c);
+        w.appendChild(
+          $("h2", null, "Prizes (checked automatically on sold tickets)"),
+        );
+        prizes(w);
+        const sh = $("div", "card");
+        sh.appendChild($("b", null, "Share with players"));
+        sh.appendChild(
+          $(
+            "p",
+            "sub",
+            FB
+              ? "Live mode is on: send this link to players once. Their tickets mark themselves as you call numbers."
+              : "Players have no live connection. Copy this link, send it to your WhatsApp group after every few numbers, and their tickets show auto-marked.",
+          ),
+        );
+        if (FB) {
+          const k = $("input");
+          k.id = "hk";
+          k.type = "password";
+          k.placeholder = "Host password (same as in your Firebase rules)";
+          k.value = hk;
+          k.oninput = () => {
+            hk = k.value;
+            try {
+              localStorage.setItem("tam_hk", hk);
+            } catch (e) {}
+          };
+          sh.appendChild(k);
+        }
+        const cp = $("button", "p", "Copy player link");
+        cp.onclick = () => {
+          const u =
+            location.href.split("#")[0] +
+            (FB ? "#p" : "#p&c=" + calls.join("."));
+          navigator.clipboard
+            ? navigator.clipboard.writeText(u).then(() => toast("Link copied"))
+            : prompt("Copy this link", u);
+        };
+        const rs = $(
+          "button",
+          null,
+          armed ? "Tap again to confirm reset" : "Reset game",
+        );
+        rs.onclick = () => {
+          if (!armed) {
+            armed = true;
+            render();
+            return;
+          }
+          calls = [];
+          armed = false;
+          persist();
+          render();
+        };
+        const rw = $("div", "row");
+        rw.append(cp, rs);
+        if (FB) {
+          const sy = $("button", null, "Sync now");
+          sy.onclick = () => {
+            push();
+            toast("Synced");
+          };
+          rw.appendChild(sy);
+        }
+        sh.appendChild(rw);
+        w.appendChild(sh);
+        w.appendChild($("h2", null, "Check a ticket"));
+        const i = $("input");
+        i.id = "qc";
+        i.placeholder = "Ticket number, e.g. 17";
+        i.value = qC;
+        i.inputMode = "numeric";
+        i.oninput = () => {
+          qC = i.value;
+          render();
+        };
+        w.appendChild(i);
+        const n = Number(qC);
+        if (n >= 1 && n <= T.length) w.appendChild(ticket(n));
+        w.appendChild($("h2", null, "Number board"));
+        board(w);
+      }
+
+      function player(w) {
+        w.appendChild($("h2", null, "Find your tickets"));
+        const i = $("input");
+        i.id = "qp";
+        i.placeholder = "Your name, phone, or ticket numbers (e.g. 5, 6, 7)";
+        i.value = qP;
+        i.oninput = () => {
+          qP = i.value;
+          render();
+        };
+        w.appendChild(i);
+        const q = qP.trim().toLowerCase();
+        if (q) {
+          const nums = q
+            .split(/[\s,]+/)
+            .map(Number)
+            .filter(Boolean);
+          const list = soldIds.filter(
+            (id) =>
+              nums.includes(id) ||
+              (S.sold[id].n + " " + (S.sold[id].p || ""))
+                .toLowerCase()
+                .includes(q),
+          );
+          if (!list.length)
+            w.appendChild($("p", "sub", "No sold tickets found for that."));
+          list.forEach((id) => w.appendChild(ticket(id)));
+        } else
+          w.appendChild(
+            $(
+              "p",
+              "sub",
+              "Type your name to see your tickets. Numbers are marked automatically from the organiser’s latest link.",
+            ),
+          );
+        w.appendChild($("h2", null, "Called numbers"));
+        if (calls.length) {
+          const h = $("div", "card hist");
+          calls
+            .slice()
+            .reverse()
+            .slice(0, 12)
+            .forEach((n, k) => {
+              const s = $("span", null, n);
+              if (!k) {
+                s.style.background = "var(--acc)";
+                s.style.color = "var(--accink)";
+              }
+              h.appendChild(s);
+            });
+          w.appendChild(h);
+        }
+        board(w);
+      }
+
+      window.addEventListener("hashchange", () => {
+        const h = hashCalls();
+        if (h !== null) {
+          calls = parse(h);
+          if (/^#p/.test(location.hash)) tab = "player";
+          render();
+        }
+      });
+      render();
+      if (tab === "player") stream();
+      if (FB)
+        fetch(FB + "/shop/sold.json")
+          .then((r) => r.json())
+          .then((d) => {
+            if (d) {
+              Object.assign(S.sold, d);
+              soldIds = Object.keys(S.sold)
+                .map(Number)
+                .sort((a, b) => a - b);
+              render();
+            }
+          })
+          .catch(() => {});
+    </script>
+  </body>
+</html>
