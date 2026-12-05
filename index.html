@@ -248,6 +248,7 @@
   </head>
   <body>
     <div id="app"></div>
+    <!-- IMPORTANT: paste the SAME state line from your index.html here (same sets, seed and sold list), or the tickets will not match. -->
     <script id="state" type="application/json">
       {
         "cfg": {
@@ -259,7 +260,7 @@
           "wa": "+918837377384",
           "sets": 100,
           "seed": 20261204,
-          "fb": "https://tmblaprjct-default-rtdb.firebaseio.com/",
+          "fb": "https://tmblaprjct-default-rtdb.firebaseio.com",
           "hold": 30
         },
         "sold": {}
@@ -817,7 +818,9 @@
           .then((r) => r.json())
           .then((d) => {
             if (d) {
-              Object.assign(S.sold, d);
+              Object.entries(d).forEach(([k, v]) => {
+                if (v) S.sold[k] = v;
+              });
               soldIds = Object.keys(S.sold)
                 .map(Number)
                 .sort((a, b) => a - b);
